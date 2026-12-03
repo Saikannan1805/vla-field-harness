@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      # Deliberately installs without the models extra. The harness, the tests
+      # and the whole analysis path must work with no torch and no GPU, and CI
+      # is where that guarantee is enforced.
+      - run: pip install -e '.[dev]'
+      - run: ruff check src tests
+      - run: mypy src --ignore-missing-imports
+      - run: pytest --cov=vla_harness --cov-report=term-missing
+
+  end-to-end:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e .
+      # A grid, a report and a non-trivial HTML file. Catches breakage that
+      # unit tests miss, such as a report section that renders empty.
+      - run: vla-harness run --policies color_tracker oracle --suite smoke --episodes 5 --output ci-results
+      - run: vla-harness report --results ci-results/trajectories.jsonl --output ci-results/report.html
+      - run: |
+          test -s ci-results/report.html
+          grep -q "Limitations" ci-results/report.html
+          grep -q "<svg" ci-results/report.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: example-report
+          path: ci-results/report.html

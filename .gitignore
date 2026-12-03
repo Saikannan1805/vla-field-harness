@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+.venv/
+venv/
+
+# Run outputs. The committed example lives in examples/ instead.
+results/
+ci-results/
+*.jsonl
+
+# macOS
+.DS_Store
