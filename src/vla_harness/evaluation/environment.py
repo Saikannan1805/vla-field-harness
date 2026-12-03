@@ -110,8 +110,8 @@ class ReachEnv(Environment):
         self.n_distractors = int(n_distractors)
 
         self._rng = np.random.default_rng(0)
-        self._agent = np.zeros(2, dtype=np.float32)
-        self._goal = np.zeros(2, dtype=np.float32)
+        self._agent: NDArray[np.float32] = np.zeros(2, dtype=np.float32)
+        self._goal: NDArray[np.float32] = np.zeros(2, dtype=np.float32)
         self._goal_color = "red"
         self._distractors: list[tuple[NDArray[np.float32], str]] = []
         self._step_count = 0

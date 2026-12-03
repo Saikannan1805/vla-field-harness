@@ -101,7 +101,7 @@ def compute_latency(
         median_ms=median,
         p95_ms=float(np.percentile(samples, 95)),
         p99_ms=float(np.percentile(samples, 99)),
-        max_ms=float(samples.max()),
+        max_ms=float(np.max(samples)),
         chunk_horizon=chunk_horizon,
         raw_hz=raw_hz,
         sustainable_hz=raw_hz * chunk_horizon,

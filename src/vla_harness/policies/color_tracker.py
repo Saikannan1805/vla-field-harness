@@ -72,7 +72,7 @@ class ColorTrackerPolicy(Policy):
         self.gain = float(gain)
         self.match_threshold = float(match_threshold)
         self.agent_color = agent_color
-        self._last_action = np.zeros(2, dtype=np.float32)
+        self._last_action: NDArray[np.float32] = np.zeros(2, dtype=np.float32)
 
     def reset(self) -> None:
         super().reset()
@@ -131,7 +131,7 @@ class ColorTrackerPolicy(Policy):
             # Target not visible. Repeat the last command briefly, which is what
             # a real controller does on a dropped detection, and let the stall
             # rule catch it if the target never comes back.
-            self._last_action = self._last_action * 0.5
+            self._last_action = (self._last_action * 0.5).astype(np.float32)
             return cast(Action, self._last_action.copy())
 
         if agent is None and observation.state is not None:
