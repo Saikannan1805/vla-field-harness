@@ -11,7 +11,7 @@ import time
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
@@ -168,7 +168,7 @@ class ChunkingPolicy(Policy):
 
         action = self._chunk[min(self._chunk_index, len(self._chunk) - 1)]
         self._chunk_index += 1
-        return action
+        return cast(Action, action)
 
     def act(self, observation: Observation) -> PolicyOutput:
         """Report zero latency on steps served from the cached chunk.

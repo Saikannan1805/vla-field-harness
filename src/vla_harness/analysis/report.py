@@ -297,14 +297,14 @@ def build_report(
     latency_rows = []
     for policy in policies:
         episodes = [t for t in trajectories if t.policy_name == policy]
-        stats = compute_latency(episodes)
-        verdict = deployment_verdict(stats)
+        lat_stats = compute_latency(episodes)
+        verdict = deployment_verdict(lat_stats)
         latency_rows.append(
             [
                 policy,
-                f"{stats.median_ms:.2f}",
-                f"{stats.p95_ms:.2f}",
-                f"{stats.sustainable_hz:.1f}",
+                f"{lat_stats.median_ms:.2f}",
+                f"{lat_stats.p95_ms:.2f}",
+                f"{lat_stats.sustainable_hz:.1f}",
                 ", ".join(k for k, ok in verdict.items() if ok) or "none",
             ]
         )
@@ -332,13 +332,13 @@ def build_report(
     smooth_rows = []
     for policy in policies:
         episodes = [t for t in trajectories if t.policy_name == policy]
-        stats = compute_smoothness(episodes)
+        smooth_stats = compute_smoothness(episodes)
         smooth_rows.append(
             [
                 policy,
-                f"{stats.mean_step_delta:.4f}",
-                f"{stats.mean_jerk:.4f}",
-                f"{stats.saturation_rate:.1%}",
+                f"{smooth_stats.mean_step_delta:.4f}",
+                f"{smooth_stats.mean_jerk:.4f}",
+                f"{smooth_stats.saturation_rate:.1%}",
             ]
         )
     sections.append(

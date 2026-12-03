@@ -24,6 +24,8 @@ its language curve as a lower bound on difficulty, not as a prediction.
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -130,7 +132,7 @@ class ColorTrackerPolicy(Policy):
             # a real controller does on a dropped detection, and let the stall
             # rule catch it if the target never comes back.
             self._last_action = self._last_action * 0.5
-            return self._last_action.copy()
+            return cast(Action, self._last_action.copy())
 
         if agent is None and observation.state is not None:
             agent = observation.state[:2].astype(np.float32)
@@ -139,7 +141,7 @@ class ColorTrackerPolicy(Policy):
 
         action = np.clip(self.gain * (goal - agent), -1.0, 1.0).astype(np.float32)
         self._last_action = action
-        return action
+        return cast(Action, action)
 
 
 @register_policy("oracle")
@@ -176,4 +178,4 @@ class OraclePolicy(Policy):
         if self._goal is None or observation.state is None:
             return np.zeros(2, dtype=np.float32)
         error = self._goal - observation.state[:2]
-        return np.clip(self.gain * error, -1.0, 1.0).astype(np.float32)
+        return cast(Action, np.clip(self.gain * error, -1.0, 1.0).astype(np.float32))

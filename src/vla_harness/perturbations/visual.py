@@ -11,6 +11,8 @@ anywhere, testable in CI without a GPU, and auditable line by line.
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -35,7 +37,7 @@ def _gaussian_kernel(sigma: float) -> NDArray[np.float32]:
     radius = max(1, int(3.0 * sigma))
     x = np.arange(-radius, radius + 1, dtype=np.float32)
     kernel = np.exp(-(x**2) / (2.0 * sigma**2))
-    return kernel / kernel.sum()
+    return cast(NDArray[np.float32], kernel / kernel.sum())
 
 
 def _separable_blur(image: Image, sigma: float) -> Image:
@@ -101,7 +103,7 @@ class Brightness(Perturbation):
         factor = (1.0 - shift) if self.direction == "dark" else (1.0 + shift)
 
         def adjust(img: Image) -> Image:
-            return np.clip(img.astype(np.float32) * factor, 0, 255).astype(np.uint8)
+            return cast(Image, np.clip(img.astype(np.float32) * factor, 0, 255).astype(np.uint8))
 
         return _map_images(observation, adjust)
 
@@ -137,7 +139,7 @@ class Glare(Perturbation):
         def adjust(img: Image) -> Image:
             out = img.astype(np.float32)
             out = out * (1.0 - mask) + 255.0 * mask
-            return np.clip(out, 0, 255).astype(np.uint8)
+            return cast(Image, np.clip(out, 0, 255).astype(np.uint8))
 
         return _map_images(observation, adjust)
 
@@ -180,7 +182,7 @@ class Dust(Perturbation):
             out = img.astype(np.float32)
             out = out * (1.0 - density) + self.haze * density
             out[speckle] = 255.0
-            return np.clip(out, 0, 255).astype(np.uint8)
+            return cast(Image, np.clip(out, 0, 255).astype(np.uint8))
 
         return _map_images(observation, adjust)
 
@@ -261,7 +263,7 @@ class Occlusion(Perturbation):
             out = img.copy()
             for y0, x0, y1, x1 in boxes:
                 out[y0:y1, x0:x1] = shade
-            return out
+            return cast(Image, out)
 
         return _map_images(observation, adjust)
 
@@ -329,6 +331,6 @@ class SensorNoise(Perturbation):
         noise = rng.normal(0.0, std, size=(h, w, 3)).astype(np.float32)
 
         def adjust(img: Image) -> Image:
-            return np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
+            return cast(Image, np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8))
 
         return _map_images(observation, adjust)

@@ -16,6 +16,8 @@ Two of them matter for the headline result:
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -93,7 +95,7 @@ class ReplayPolicy(Policy):
     def predict(self, observation: Observation) -> Action:
         index = min(self._index, len(self.actions) - 1)
         self._index += 1
-        return self.actions[index]
+        return cast(Action, self.actions[index])
 
 
 @register_policy("random")

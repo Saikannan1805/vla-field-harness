@@ -16,6 +16,7 @@ for a world that has since moved. Measuring the size of that jump separates
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -62,7 +63,7 @@ def _step_deltas(actions: NDArray[np.float32]) -> NDArray[np.float64]:
     """L2 norm of the first difference along time."""
     if len(actions) < 2:
         return np.zeros(0, dtype=np.float64)
-    return np.linalg.norm(np.diff(actions, axis=0), axis=1).astype(np.float64)
+    return cast(NDArray[np.float64], np.linalg.norm(np.diff(actions, axis=0), axis=1).astype(np.float64))
 
 
 def compute_smoothness(

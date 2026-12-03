@@ -16,7 +16,7 @@ hour is spent.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -188,7 +188,7 @@ class ReachEnv(Environment):
             canvas, self._goal, self.COLORS[self._goal_color], radius=6
         )
         self._draw_marker(canvas, self._agent, (250, 250, 250), radius=4)
-        return canvas
+        return cast(Image, canvas)
 
     def _draw_marker(
         self,
@@ -211,4 +211,4 @@ class ReachEnv(Environment):
         Used only to configure the proprioceptive oracle baseline. A policy
         under evaluation never sees this.
         """
-        return self._goal.copy()
+        return cast(NDArray[np.float32], self._goal.copy())

@@ -24,7 +24,7 @@ rewrite, and :meth:`_load` is where a version mismatch will surface first.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
@@ -217,7 +217,7 @@ class SmolVLAPolicy(ChunkingPolicy):
             actions = actions[None, :]
         elif actions.ndim == 3:
             actions = actions[0]
-        return actions.astype(np.float32)
+        return cast(Action, actions.astype(np.float32))
 
     def describe(self) -> dict[str, Any]:
         meta = super().describe()
